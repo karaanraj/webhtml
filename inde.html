@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS 3D Solar System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Starfield -->
+<div class="starfield" id="starfield"></div>
+<div class="nebula-bg"></div>
+
+<div class="scene-wrapper">
+
+  <div class="title-area">
+    <h1>Solar System</h1>
+    <p>CSS 3D &nbsp;·&nbsp; Pure Animation &nbsp;·&nbsp; Hover to Explore</p>
+  </div>
+
+  <div class="solar-stage" id="stage">
+    <div class="solar-system" id="solarSystem">
+
+      <!-- Orbit rings -->
+      <div class="orbit orbit-1"></div>
+      <div class="orbit orbit-2"></div>
+      <div class="orbit orbit-3"></div>
+      <div class="orbit orbit-4"></div>
+      <!-- asteroid belt visual hint -->
+      <div class="orbit" style="--orbit-dur:999s;width:488px;height:488px;border-style:dotted;border-color:rgba(200,190,170,0.1);"></div>
+      <div class="orbit orbit-5"></div>
+      <div class="orbit orbit-6"></div>
+
+      <!-- Sun -->
+      <div class="sun-wrap">
+        <div class="sun"><div class="sun-corona"></div></div>
+      </div>
+
+      <!-- Mercury -->
+      <div class="orbit orbit-1" style="animation-duration:5s">
+        <div class="planet-anchor">
+          <div class="mercury planet"></div>
+          <div class="label">Mercury</div>
+        </div>
+      </div>
+
+      <!-- Venus -->
+      <div class="orbit orbit-2" style="animation-duration:9s">
+        <div class="planet-anchor">
+          <div class="venus planet"></div>
+          <div class="label">Venus</div>
+        </div>
+      </div>
+
+      <!-- Earth -->
+      <div class="orbit orbit-3" style="animation-duration:14s">
+        <div class="planet-anchor">
+          <div class="earth planet"></div>
+          <div class="label">Earth</div>
+        </div>
+      </div>
+
+      <!-- Mars -->
+      <div class="orbit orbit-4" style="animation-duration:22s">
+        <div class="planet-anchor">
+          <div class="mars planet"></div>
+          <div class="label">Mars</div>
+        </div>
+      </div>
+
+      <!-- Asteroid Belt -->
+      <div class="belt-orbit" id="beltOrbit"></div>
+
+      <!-- Jupiter -->
+      <div class="orbit orbit-5" style="animation-duration:40s">
+        <div class="planet-anchor">
+          <div class="jupiter planet">
+            <div class="jupiter-bands"></div>
+          </div>
+          <div class="label">Jupiter</div>
+        </div>
+      </div>
+
+      <!-- Saturn -->
+      <div class="orbit orbit-6" style="animation-duration:70s">
+        <div class="planet-anchor">
+          <div class="saturn-wrap">
+            <div class="saturn planet"></div>
+            <div class="saturn-ring"></div>
+            <div class="label">Saturn</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Info chips -->
+  <div class="info-bar">
+    <div class="info-chip"><span class="chip-dot" style="background:#ffaa00"></span>Sun</div>
+    <div class="info-chip"><span class="chip-dot" style="background:#4fc3f7"></span>Mercury</div>
+    <div class="info-chip"><span class="chip-dot" style="background:#e8a045"></span>Venus</div>
+    <div class="info-chip"><span class="chip-dot" style="background:#3a8fd4"></span>Earth</div>
+    <div class="info-chip"><span class="chip-dot" style="background:#c0392b"></span>Mars</div>
+    <div class="info-chip"><span class="chip-dot" style="background:#c8843a"></span>Jupiter</div>
+    <div class="info-chip"><span class="chip-dot" style="background:#c8a055"></span>Saturn</div>
+  </div>
+
+</div>
+
+<script>
+  /* ── Starfield generator ── */
+  const sf = document.getElementById('starfield');
+  for (let i = 0; i < 200; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%; left:${Math.random()*100}%;
+      --dur:${(Math.random()*3+1.5).toFixed(2)}s;
+      animation-delay:${(Math.random()*4).toFixed(2)}s;
+      opacity:${Math.random()*0.5+0.1};
+    `;
+    sf.appendChild(s);
+  }
+
+  /* ── Asteroid belt ── */
+  const belt = document.getElementById('beltOrbit');
+  for (let i = 0; i < 55; i++) {
+    const a = document.createElement('div');
+    a.className = 'asteroid';
+    const dur = 28 + Math.random() * 20;
+    const offset = Math.random() * 360;
+    const size = Math.random() * 2.5 + 1;
+    const radius = 230 + Math.random() * 30;
+    a.style.cssText = `
+      --a-dur:${dur.toFixed(1)}s;
+      width:${size}px; height:${size}px;
+      transform: rotate(${offset}deg);
+      transform-origin: 0 ${radius}px;
+      animation-delay:-${(Math.random()*dur).toFixed(1)}s;
+      opacity:${(Math.random()*0.5+0.3).toFixed(2)};
+    `;
+    belt.appendChild(a);
+  }
+
+  /* ── Mouse parallax tilt ── */
+  const stage = document.getElementById('stage');
+  const sys   = document.getElementById('solarSystem');
+  document.addEventListener('mousemove', e => {
+    const cx = window.innerWidth  / 2;
+    const cy = window.innerHeight / 2;
+    const dx = (e.clientX - cx) / cx;  // -1 → 1
+    const dy = (e.clientY - cy) / cy;
+    // Tilt the flat plane subtly
+    sys.style.transform = `rotateX(${62 + dy * -4}deg) rotateZ(${dx * 3}deg)`;
+  });
+  document.addEventListener('mouseleave', () => {
+    sys.style.transform = 'rotateX(62deg) rotateZ(0deg)';
+  });
+</script>
+</body>
+</html>
